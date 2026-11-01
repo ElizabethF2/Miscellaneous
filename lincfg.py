@@ -2708,11 +2708,11 @@ def ensure_dolphin_is_configured():
 def ensure_limits_conf_setup():
   if is_termux():
     return
-  p, limits_conf = read_config('/etc/security/limits.conf')
-  comment = '# disable core dumps'
-  if comment not in limits_conf:
-    write_config(p, limits_conf + '\n\n' + comment + '\n' +
-                    '* soft core 0\n* hard core 0\n')
+  # p, limits_conf = read_config('/etc/security/limits.conf')
+  # comment = '# disable core dumps'
+  # if comment not in limits_conf:
+  #   write_config(p, limits_conf + '\n\n' + comment + '\n' +
+  #                   '* soft core 0\n* hard core 0\n')
 
 login_defs_path = '/etc/login.defs'
 desired_login_def_cfgs = [
