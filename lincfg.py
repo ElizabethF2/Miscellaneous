@@ -1955,7 +1955,7 @@ urls = [
   'git@github.com:ElizabethF2/_NAME.git',
   'git@gitlab.com:ElizabethF2/_NAME.git',
   'git@codeberg.org:ElizabethF2/_NAME.git',
-  'git@bitbucket.org:elizabethf2/_NAME.git',
+  'git@ssh.bitbucket.org:elizabethf2/_NAME.git',
 ]
 '''
 
@@ -4483,6 +4483,7 @@ flatpak_exceptions = {
     }
   },
   'org.kde.kamoso': {
+    'sockets': {'pulseaudio'},
     'devices': {'all'},
     'filesystems': {
       'xdg-pictures',
