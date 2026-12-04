@@ -317,7 +317,6 @@ def safe_fmt(obj, indent = ''):
                     for idx, line in enumerate(lines)))
 
 def getrandom(length = 1):
-  return b'\x00' * length
   buf = b''
   while len(buf) < length:
     buf += getrandom(1, getattr(os, 'GRND_RANDOM', 0)) \

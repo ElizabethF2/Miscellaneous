@@ -2853,8 +2853,8 @@ def configure_ufw():
     subprocess.check_call((ufw, 'allow', 'proto', 'tcp', 'to', '0.0.0.0/0', 'port', str(sessen_port)))
 
 desired_python_packages = {
-  'https://pypi.io/packages/source/u/uploadserver/uploadserver-6.0.5.tar.gz':
-    'beeea36d2bc1f132d114d5c20c8e45092db0b2391c60e1ed0d577feeb008d238',
+  'https://pypi.io/packages/source/u/uploadserver/uploadserver-6.0.6.tar.gz':
+    '6f3fca3638ea3a616e95f14542529cc38324350ad42a7b84f5a4dda3023fe4c1',
 
   'https://pypi.io/packages/source/b/bt-dualboot/bt-dualboot-1.0.1.tar.gz':
     'a63cc6bcb928b50965cf2ae7c6a0c88c696904ebd43e45a9bf47a8a0252b82ff',
@@ -5944,7 +5944,7 @@ known_issues = {
 }
 
 known_issues_with_deadlines = {
-  'CVE-2025-46394': '2026-11-29',
+  'CVE-2025-46394': '2027-02-25',
 }
 
 @tasks.append
