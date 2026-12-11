@@ -4539,6 +4539,12 @@ flatpak_exceptions = {
   'org.gnome.Evince': {
     'filesystems': common_gtk_configs,
   },
+  'info.febvre.Komikku': {
+    'filesystems': common_gtk_configs,
+  },
+  'net.sourceforge.mcomix': {
+    'filesystems': common_gtk_configs,
+  },
   'org.videolan.VLC': {
     'shared': {'network'},
     'sockets': {'x11'},
