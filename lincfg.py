@@ -52,7 +52,7 @@ def ensure_swap_file_enabled_if_present():
 past_pacman_packages = '''
   gamescope packagekit-qt6 maliit-keyboard squeekboard linux-zen ydotool yasm nasm powertop d-spy alsa-utils openrgb
   qjackctl cmake ninja gcc clang rust nano rsync gnome-boxes libvirt python-pyusb xorg-xeyes ydotool efitools
-  sof-firmware jami-qt filelight gdu meld linux linux-docs atop gameconqueror firewalld qrca
+  sof-firmware jami-qt filelight gdu meld linux linux-docs atop gameconqueror firewalld qrca sox
 '''.split()
 
 common_pacman_packages = '''
@@ -1215,6 +1215,7 @@ touchpad_settings = {
   'NaturalScroll': 'true',
   'ScrollFactor': '0.3',
   'TapToClick': 'false',
+  'DisableWhileTyping': 'false',
 }
 
 gamepadify_input_settings = {
@@ -5465,6 +5466,17 @@ def ensure_launcher_icon_is_up_to_date():
                png,
                mode = 'wb',
                user = desired_username)
+
+protonplus_state = f'{flatpak_home}/com.vysp3r.ProtonPlus/.local/state/ProtonPlus/steam-restart-state.json'
+
+@tasks.append
+def cleanup_stale_protonplus_state():
+  p, old = read_config(protonplus_state, default_contents = '')
+  if not old:
+    return
+  new = re.sub(r'(?<="occurrence_count":)(?!-)(?=\d)', '-', old)
+  if new != old:
+    write_config(p, new)
 
 steam_roots = {steam_flatpak_root, steam_pool_path}
 
