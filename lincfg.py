@@ -52,7 +52,7 @@ def ensure_swap_file_enabled_if_present():
 past_pacman_packages = '''
   gamescope packagekit-qt6 maliit-keyboard squeekboard linux-zen ydotool yasm nasm powertop d-spy alsa-utils openrgb
   qjackctl cmake ninja gcc clang rust nano rsync gnome-boxes libvirt python-pyusb xorg-xeyes ydotool efitools
-  sof-firmware jami-qt filelight gdu meld linux linux-docs atop gameconqueror firewalld qrca sox
+  sof-firmware jami-qt filelight gdu meld linux linux-docs atop gameconqueror firewalld qrca whisper-cpp sox
 '''.split()
 
 common_pacman_packages = '''
@@ -5959,6 +5959,17 @@ known_issues = {
   'CVE-2014-5461',
   # DOS only
   # See https://security.archlinux.org/AVG-1302
+
+  'CVE-2021-23159',
+  'CVE-2021-23172',
+  # Fixed in latest version
+  #   https://salsa.debian.org/lts-team/packages/sox/-/blob/debian/14.4.2+git20190427-1+deb10u3/debian/patches/CVE-2021-23159.patch
+  #   https://codeberg.org/sox_ng/sox_ng/src/tag/sox_ng-14.8.0.1/src/hcom.c
+
+  'CVE-2021-33844',
+  'CVE-2021-23210',
+  # DOS only
+  # See https://security.archlinux.org/AVG-2100
 }
 
 known_issues_with_deadlines = {
