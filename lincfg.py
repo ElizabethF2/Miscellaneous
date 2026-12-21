@@ -5502,6 +5502,7 @@ symlinks_to_check = [
   f'{flatpak_home}/com.github.k4zmu2a.spacecadetpinball/data/SpaceCadetPinball',
   f'{flatpak_home}/org.luanti.luanti/.minetest/worlds',
   f'{flatpak_home}/com.usebottles.bottles/data/bottles/bottles/*/drive_c/users/*/Documents/My Games/Mercenaries 2',
+  f'{desired_home}/.local/share/termshmup',
 ]
 
 for game_id, paths in steam_compat_paths.items():
@@ -6412,6 +6413,7 @@ def is_arch_linux():
 def is_postmarketos():
   return (
     get_os_name().startswith('postmarketOS ') or
+    get_os_name().startswith('Nura ') or
     get_os_name() == 'Alpine Linux'
   )
 
