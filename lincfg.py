@@ -810,6 +810,39 @@ systemctl restart --user plasma-plasmashell || exit $?
 exec systemctl restart --user plasma-powerdevil
 ''',
 
+'rtw': r'''
+#!/bin/sh
+MODE="${1:-rt}"
+for pid_dir in /proc/[0-9]*; do
+  pid="${pid_dir#/proc/}"
+  [ -r "$pid_dir/cmdline" ] || continue
+  cmd=$(tr '\0' ' ' < "$pid_dir/cmdline" 2>/dev/null)
+  case "$cmd" in
+      *wineserver*|*winedevice.exe*)
+          ;;
+      *)
+          continue
+          ;;
+  esac
+  for tid_dir in "$pid_dir"/task/[0-9]*; do
+      [ -d "$tid_dir" ] || continue
+      tid="${tid_dir##*/}"
+      case "$MODE" in
+          nice)
+              renice -n -10 -p "$tid" >/dev/null 2>&1
+              ;;
+          rt)
+              chrt -r -p 10 "$tid" >/dev/null 2>&1
+              ;;
+          *)
+              printf 'Usage: %s [nice|rt]\n' "$0" >&2
+              exit 2
+              ;;
+      esac
+  done
+done
+''',
+
 # 'sgd': fr'''
 # #!/bin/sh
 # echo gateway > /proc/$$/comm
@@ -6149,12 +6182,20 @@ restartable_user_services = {
   # 'at-spi-dbus-bus',
 }
 
+comm_with_audio = (
+  'wineserver',
+  'firefox-bin',
+  'msedge',
+  'vlc.bin',
+  'steam',
+)
+
 @tasks.append
 def live_soft_reboot():
   if not sys.stdin.isatty():
     return
   user_svc = set(restartable_user_services)
-  if has_proc_comm(('wineserver', 'firefox-bin', 'msedge')):
+  if has_proc_comm(comm_with_audio):
     user_svc -= audio_services
   for u, restartable in ((None, restartable_system_services),
                          (desired_username, user_svc)):
