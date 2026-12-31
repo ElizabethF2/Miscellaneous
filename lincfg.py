@@ -342,6 +342,34 @@ exec busybox sh <<EOF
 EOF
 '''.lstrip()
 
+small_scripts['~root/.local/bin/wrt'] = r'''
+#!/bin/sh
+MODE="${1:-rt}"
+[ "$MODE" != "rt" ] && [ "$MODE" != "nice" ] && \
+  printf 'Usage: %s [nice|rt]\n' "$0" && exit 2
+NCPU=$(nproc 2>/dev/null || grep -c '^processor' /proc/cpuinfo)
+[ "$NCPU" -lt 1 ] && NCPU=1
+USABLE_CORES=1
+[ "$NCPU" -gt 1 ] && USABLE_CORES=$((NCPU - 1))
+idx=0
+for pid_dir in /proc/[0-9]*; do
+  [ -r "$pid_dir/cmdline" ] || continue
+  cmd=$(tr '\0' ' ' < "$pid_dir/cmdline" 2>/dev/null)
+  [ "${cmd#*wineserver}" = "$cmd" ] && \
+    [ "${cmd#*winedevice.exe}" = "$cmd" ] && \
+    [ "${cmd#*bluetoothd}" = "$cmd" ] && \
+    continue
+  for tid_dir in "$pid_dir"/task/[0-9]*; do
+      [ -d "$tid_dir" ] || continue
+      tid="${tid_dir##*/}"
+      [ "$NCPU" -gt 1 ] && taskset -pc "$((1 + (idx % USABLE_CORES)))" "$tid"
+      [ "$MODE" = "rt" ] && chrt -v -r -p 99 "$tid"
+      [ "$MODE" = "nice" ] && renice -n -10 -p "$tid"
+      idx=$((idx + 1))
+  done
+done
+'''.lstrip()
+
 small_scripts[f'~root/.local/bin/krdp-helper'] = fr'''
 #!/usr/bin/env python3
 import sys, subprocess, signal, shutil, pwd
@@ -810,39 +838,6 @@ systemctl restart --user plasma-plasmashell || exit $?
 exec systemctl restart --user plasma-powerdevil
 ''',
 
-'rtw': r'''
-#!/bin/sh
-MODE="${1:-rt}"
-for pid_dir in /proc/[0-9]*; do
-  pid="${pid_dir#/proc/}"
-  [ -r "$pid_dir/cmdline" ] || continue
-  cmd=$(tr '\0' ' ' < "$pid_dir/cmdline" 2>/dev/null)
-  case "$cmd" in
-      *wineserver*|*winedevice.exe*)
-          ;;
-      *)
-          continue
-          ;;
-  esac
-  for tid_dir in "$pid_dir"/task/[0-9]*; do
-      [ -d "$tid_dir" ] || continue
-      tid="${tid_dir##*/}"
-      case "$MODE" in
-          nice)
-              renice -n -10 -p "$tid" >/dev/null 2>&1
-              ;;
-          rt)
-              chrt -r -p 10 "$tid" >/dev/null 2>&1
-              ;;
-          *)
-              printf 'Usage: %s [nice|rt]\n' "$0" >&2
-              exit 2
-              ;;
-      esac
-  done
-done
-''',
-
 # 'sgd': fr'''
 # #!/bin/sh
 # echo gateway > /proc/$$/comm
@@ -856,6 +851,12 @@ done
 # ssh -tL 5023:127.0.0.1:3389 cb \
 #   sudo /root/.local/bin/krdp-helper Alice || exit $?
 # ''',
+
+'wrt': r'''
+#!/bin/sh
+echo wrt > /proc/$$/comm
+sudo ~root/.local/bin/wrt "$@" || exit $?
+''',
 }
 
 @tasks.append
@@ -3972,7 +3973,7 @@ desktop_locally_cached_projects = {
   'color_scheme': {
     'sources': [os.path.join(lincfg_src_dir, custom_colors_name)],
     'destination': custom_colors_destination,
-    'mode': OWNER_CAN_RW,
+    'mode': ANYONE_CAN_R,
     'user': desired_username,
   },
   # 'prbsync_gui': {
